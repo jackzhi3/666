@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创作者资助平台 - 智能合约演示</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+        .wallet-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .wallet-info {
+            display: flex;
+            align-items: center;
+        }
+        .wallet-address {
+            font-family: monospace;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-right: 15px;
+        }
+        .wallet-balance {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        #connectWallet {
+            background: #f6851b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+        #connectWallet:hover {
+            background: #e2761b;
+        }
+        #connectWallet.connected {
+            background: #2ecc71;
+        }
+        #connectWallet.connected:hover {
+            background: #27ae60;
+        }
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .creator-info, .donation-panel, .status-panel {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+        h2 {
+            color: #3498db;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .creator-details {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #3498db;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            margin-right: 15px;
+        }
+        .creator-name {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        .creator-desc {
+            color: #7f8c8d;
+            margin: 10px 0;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+        .status-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .status-label {
+            font-weight: bold;
+            color: #7f8c8d;
+        }
+        .status-value {
+            font-size: 1.2em;
+            color: #2c3e50;
+        }
+        .progress-bar {
+            height: 10px;
+            background: #ecf0f1;
+            border-radius: 5px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background: #2ecc71;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        .gas-status {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+        }
+        .low-gas {
+            color: #2ecc71;
+        }
+        .high-gas {
+            color: #e74c3c;
+        }
+        .transaction-log {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        .log-entry {
+            margin-bottom: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px dotted #eee;
+        }
+        .success {
+            color: #2ecc71;
+        }
+        .info {
+            color: #3498db;
+        }
+        .error {
+            color: #e74c3c;
+        }
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            .wallet-section {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .wallet-info {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>创作者资助平台</h1>
+            <p class="subtitle">基于智能合约的小额转账演示（集成MetaMask）</p>
+        </header>
+
+        <div class="wallet-section">
+            <div class="wallet-info">
+                <div class="wallet-address" id="walletAddress">未连接钱包</div>
+                <div class="wallet-balance" id="walletBalance">余额: 0 ETH</div>
+            </div>
+            <button id="connectWallet">连接MetaMask钱包</button>
+        </div>
+
+        <div class="content">
+            <div class="creator-info">
+                <h2>创作者信息</h2>
+                <div class="creator-details">
+                    <div class="avatar">C</div>
+                    <div>
+                        <div class="creator-name">虚拟创作者</div>
+                        <div class="creator-desc">数字艺术家 · 3D模型设计师</div>
+                    </div>
+                </div>
+                <p>正在筹集资金购买新的图形工作站和绘画软件</p>
+                <div class="form-group">
+                    <label>创作者钱包地址</label>
+                    <div class="wallet-address">0x8ba1f109551bD432803012645Ac136ddd64DBA72</div>
+                </div>
+                <div class="form-group">
+                    <label>公共资金池地址</label>
+                    <div class="wallet-address">0x4f85Ca40d10B80B4C77c2137593a944b864e52f9</div>
+                </div>
+                <div class="form-group">
+                    <label>资金用途说明</label>
+                    <p>筹集到的资金将用于购买新的绘画设备与软件许可证，帮助我创作更高质量的数字艺术作品。</p>
+                </div>
+            </div>
+
+            <div class="donation-panel">
+                <h2>资助创作者</h2>
+                <div class="form-group">
+                    <label for="amount">资助金额</label>
+                    <input type="number" id="amount" min="0.001" step="0.001" placeholder="输入ETH金额" value="0.05">
+                </div>
+                <div class="form-group">
+                    <label for="token">选择代币</label>
+                    <select id="token">
+                        <option value="ETH">ETH</option>
+                        <option value="USDC">USDC (模拟)</option>
+                    </select>
+                </div>
+                <button id="donateButton" disabled>确认资助</button>
+                
+                <div class="transaction-log" id="transactionLog">
+                    <div class="log-entry info">等待交易...</div>
+                </div>
+            </div>
+
+            <div class="status-panel">
+                <h2>资金池状态</h2>
+                <div class="status-item">
+                    <div class="status-label">当前资金池总额</div>
+                    <div class="status-value" id="poolTotal">1.75 ETH</div>
+                    <div class="progress-bar">
+                        <div class="progress" id="poolProgress" style="width
